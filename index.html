@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Fitness & Meal Tracker (27M • 5'7" • 85kg)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans Myanmar & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans Myanmar"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1e293b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .check-pop {
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .check-pop:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Top Header & Date Controls -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 id="app-title" class="text-base sm:text-lg font-bold text-white leading-tight">နေ့စဉ် ကျန်းမာရေးနှင့် အစားအသောက် မှတ်တမ်း</h1>
+            <p id="app-subtitle" class="text-xs text-slate-400">အသက် ၂၇ • ၅'၇" • ပန်းတိုင်: အဆီချ & ကြွက်သားထိန်း</p>
+          </div>
+        </div>
+        <!-- Language Toggle -->
+        <button id="lang-toggle" onclick="toggleLanguage()" class="sm:hidden px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 hover:bg-slate-700">
+          EN / မြန်မာ
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <!-- Date Navigation -->
+        <div class="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl p-1">
+          <button onclick="changeDate(-1)" class="p-1.5 rounded-lg hover:bg-slate-700 text-slate-300" title="Previous Day">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="px-2 flex items-center gap-1.5">
+            <input type="date" id="date-picker" onchange="onDateInput(this.value)" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer" />
+          </div>
+          <button onclick="changeDate(1)" class="p-1.5 rounded-lg hover:bg-slate-700 text-slate-300" title="Next Day">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button onclick="goToToday()" id="btn-today" class="px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold hover:bg-emerald-600/30 transition">
+          ယနေ့
+        </button>
+
+        <button id="lang-toggle-desktop" onclick="toggleLanguage()" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 transition">
+          <i data-lucide="languages" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>EN / မြန်မာ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- Day Banner & Summary Stats -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- Workout Progress Card -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span id="lbl-workout-card" class="text-xs text-slate-400 font-medium">လေ့ကျင့်ခန်း ပြီးစီးမှု</span>
+          <span class="p-1.5 rounded-lg bg-blue-500/15 text-blue-400">
+            <i data-lucide="dumbbell" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="stat-workout-pct" class="text-2xl font-extrabold text-white">0%</span>
+            <span id="stat-workout-count" class="text-xs text-slate-400">(0/0)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-700/80 rounded-full mt-2 overflow-hidden">
+            <div id="bar-workout" class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Calories & Protein Card -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span id="lbl-calorie-card" class="text-xs text-slate-400 font-medium">ကယ်လိုရီ (ပစ်မှတ် ~1950)</span>
+          <span class="p-1.5 rounded-lg bg-amber-500/15 text-amber-400">
+            <i data-lucide="flame" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1">
+            <span id="stat-calories" class="text-2xl font-extrabold text-white">0</span>
+            <span class="text-xs text-slate-400">kcal</span>
+          </div>
+          <div class="w-full h-2 bg-slate-700/80 rounded-full mt-2 overflow-hidden">
+            <div id="bar-calories" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Protein Card -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span id="lbl-protein-card" class="text-xs text-slate-400 font-medium">ပရိုတင်း (ပစ်မှတ် 145g)</span>
+          <span class="p-1.5 rounded-lg bg-emerald-500/15 text-emerald-400">
+            <i data-lucide="beef" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1">
+            <span id="stat-protein" class="text-2xl font-extrabold text-emerald-400">0</span>
+            <span class="text-xs text-slate-400">/ 145g</span>
+          </div>
+          <div class="w-full h-2 bg-slate-700/80 rounded-full mt-2 overflow-hidden">
+            <div id="bar-protein" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Water Intake Card -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-1">
+          <span id="lbl-water-card" class="text-xs text-slate-400 font-medium">ရေသောက်နှုန်း (8 ခွက်)</span>
+          <span class="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-400">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+          </span>
+        </div>
+        <div class="flex items-center justify-between mt-1">
+          <div>
+            <span id="stat-water" class="text-2xl font-extrabold text-cyan-400">0</span>
+            <span class="text-xs text-slate-400">/ 8 (2L)</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="updateWater(-1)" class="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:bg-slate-700 check-pop">-</button>
+            <button onclick="updateWater(1)" class="w-8 h-8 rounded-lg bg-cyan-600 text-white font-bold flex items-center justify-center hover:bg-cyan-500 check-pop">+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex bg-slate-800/80 p-1 rounded-2xl border border-slate-700/60">
+      <button onclick="switchTab('today')" id="tab-today" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span id="nav-today-lbl">ယနေ့ စစ်ဆေးရန်</span>
+      </button>
+      <button onclick="switchTab('timer')" id="tab-timer" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-300 hover:text-white">
+        <i data-lucide="timer" class="w-4 h-4"></i>
+        <span id="nav-timer-lbl">အချိန်မှတ်စက် (Timer)</span>
+      </button>
+      <button onclick="switchTab('progress')" id="tab-progress" class="flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-300 hover:text-white">
+        <i data-lucide="trending-down" class="w-4 h-4"></i>
+        <span id="nav-progress-lbl">ကိုယ်အလေးချိန် & ဇယား</span>
+      </button>
+    </nav>
+
+    <!-- VIEW 1: TODAY'S CHECKLIST -->
+    <div id="view-today" class="space-y-6">
+
+      <!-- WORKOUT SECTION -->
+      <section class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-blue-900/40 to-slate-800/40 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="day-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30">တနင်္လာနေ့</span>
+              <span id="workout-duration-badge" class="text-xs text-slate-400">• ၃၀-၃၅ မိနစ်</span>
+            </div>
+            <h2 id="workout-title" class="text-lg sm:text-xl font-bold text-white mt-1">Full Body A (ခွန်အားနှင့် ကိုယ်နေဟန်ထား)</h2>
+            <p id="workout-focus" class="text-xs sm:text-sm text-slate-300 mt-0.5">တွန်းအား + ပေါင်ရှေ့ကြွက်သား + ဗိုက်/ခါး အူတိုင်ကြွက်သား</p>
+          </div>
+          <button onclick="resetDayWorkouts()" id="btn-reset-workout" class="self-start sm:self-center px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>ပြန်စရန်</span>
+          </button>
+        </div>
+
+        <!-- Warm-up Collapsible / Compact Strip -->
+        <div class="p-4 bg-slate-900/40 border-b border-slate-800">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 id="warmup-heading" class="text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>သွေးပူလေ့ကျင့်ခန်း (၄ မိနစ် — တစ်မျိုးလျှင် ၄၅ စက္ကန့်)</span>
+            </h3>
+            <button onclick="startQuickTimer(45, 'Warm-Up (45s)')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold hover:bg-amber-500/30 flex items-center gap-1">
+              <i data-lucide="play" class="w-3 h-3"></i> 45s Timer
+            </button>
+          </div>
+          <div id="warmup-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Main Exercises List -->
+        <div id="exercise-list" class="p-4 sm:p-5 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- MEAL PLAN SECTION -->
+      <section class="glass-card rounded-2xl overflow-hidden">
+        <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-900/40 to-slate-800/40 border-b border-slate-700/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 id="meal-section-title" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <i data-lucide="utensils" class="w-5 h-5 text-emerald-400"></i>
+              <span>နေ့စဉ် အစားအသောက် အစီအစဉ် (Meal Plan)</span>
+            </h2>
+            <p id="meal-section-sub" class="text-xs sm:text-sm text-slate-300 mt-0.5">စားပြီးသော အစားအစာများကို အမှန်ခြစ်ပါ (ကယ်လိုရီနှင့် ပရိုတင်း အလိုအလျောက် ပေါင်းပေးပါမည်)</p>
+          </div>
+
+          <!-- Option A / Option B Switcher -->
+          <div class="flex bg-slate-900/90 p-1 rounded-xl border border-slate-700 self-start sm:self-center">
+            <button onclick="setMealOption('A')" id="btn-opt-a" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white">
+              ပုံစံ (က) ရုံးသမားမီနူး
+            </button>
+            <button onclick="setMealOption('B')" id="btn-opt-b" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+              ပုံစံ (ခ) မြန်မာထမင်းဟင်း
+            </button>
+          </div>
+        </div>
+
+        <!-- Meals Checklist -->
+        <div id="meal-list" class="p-4 sm:p-5 space-y-3">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Daily Office Habits -->
+        <div class="p-4 sm:p-5 bg-slate-900/50 border-t border-slate-800">
+          <h3 id="habits-heading" class="text-xs sm:text-sm font-bold text-emerald-300 mb-3 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>ရုံးတွင်း ကျန်းမာရေး အလေ့အကျင့်များ (Daily Office Habits)</span>
+          </h3>
+          <div id="habits-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- VIEW 2: BUILT-IN WORKOUT & REST TIMER -->
+    <div id="view-timer" class="hidden space-y-5">
+      <section class="glass-card rounded-2xl p-6 text-center max-w-lg mx-auto">
+        <span id="timer-label" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold mb-3">
+          အနားယူချိန် / Plank Timer
+        </span>
+        <div id="timer-display" class="text-6xl sm:text-7xl font-black tracking-tight text-white font-mono my-4">
+          00:45
+        </div>
+
+        <!-- Preset Buttons -->
+        <div class="grid grid-cols-4 gap-2 max-w-sm mx-auto mb-6">
+          <button onclick="setTimerSeconds(30, 'Plank / Circuit (30s)')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">30s</button>
+          <button onclick="setTimerSeconds(45, 'Warm-up / Plank (45s)')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">45s</button>
+          <button onclick="setTimerSeconds(60, 'Rest Between Sets (60s)')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">60s</button>
+          <button onclick="setTimerSeconds(90, 'Round Rest (90s)')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">90s</button>
+        </div>
+
+        <!-- Start / Pause / Reset -->
+        <div class="flex items-center justify-center gap-3">
+          <button id="timer-start-btn" onclick="toggleTimer()" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-2 shadow-lg shadow-emerald-900/40">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span id="timer-btn-text">စတင်မည် (Start)</span>
+          </button>
+          <button onclick="resetTimer()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-sm flex items-center gap-1.5">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Reset</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 3: WEIGHT TRACKER & WEEKLY OVERVIEW -->
+    <div id="view-progress" class="hidden space-y-5">
+      <!-- Weight Logger Card -->
+      <section class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 id="weight-title" class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="scale" class="w-5 h-5 text-emerald-400"></i>
+              <span>ကိုယ်အလေးချိန် မှတ်တမ်း (Weight Tracker)</span>
+            </h2>
+            <p id="weight-sub" class="text-xs text-slate-400 mt-0.5">စတင်ချိန်: 85.0 kg • တစ်ပတ်လျှင် 0.5 kg ခန့် မှန်မှန်လျှော့ချရန်</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="number" step="0.1" id="weight-input" placeholder="85.0" class="w-24 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white font-bold text-sm focus:outline-none focus:border-emerald-500" />
+            <span class="text-xs text-slate-400 font-semibold">kg</span>
+            <button onclick="saveWeight()" id="btn-save-weight" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+              မှတ်သားမည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Weight History Pills -->
+        <div id="weight-history" class="mt-4 flex flex-wrap gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 7-Day Weekly Schedule Overview -->
+      <section class="glass-card rounded-2xl p-5">
+        <h2 id="weekly-title" class="text-lg font-bold text-white mb-3 flex items-center gap-2">
+          <i data-lucide="calendar" class="w-5 h-5 text-blue-400"></i>
+          <span>တစ်ပတ်စာ လေ့ကျင့်ခန်း ဇယား (Weekly Schedule)</span>
+        </h2>
+        <div id="weekly-overview-list" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toast-msg">မှတ်သားပြီးပါပြီ!</span>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DATA DEFINITIONS (BILINGUAL MY / EN)
+    // ==========================================
+    const WARMUPS = [
+      { id: 'w1', my: 'Arm Circles + Pull-Aparts (၄၅ စက္ကန့်)', en: 'Arm Circles + Pull-Aparts (45s)' },
+      { id: 'w2', my: "World's Greatest Stretch ဘယ်/ညာ (၄၅ စက္ကန့်)", en: "World's Greatest Stretch (45s)" },
+      { id: 'w3', my: 'Glute Bridges တင်ပါးမြှောက် (၄၅ စက္ကန့်)', en: 'Glute Bridges (45s)' },
+      { id: 'w4', my: 'Inchworms လက်ထောက်ရှေ့လျှောက် (၄၅ စက္ကန့်)', en: 'Inchworms (45s)' }
+    ];
+
+    // Day Index: 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const WORKOUT_PLAN = {
+      1: {
+        dayMy: 'တနင်္လာနေ့', dayEn: 'Monday',
+        titleMy: 'Full Body A (ခွန်အားနှင့် ကိုယ်နေဟန်ထား)',
+        titleEn: 'Full Body A (Strength & Posture)',
+        focusMy: 'တွန်းအား + ပေါင်ရှေ့ကြွက်သား + ဗိုက်/ခါး အူတိုင်ကြွက်သား',
+        focusEn: 'Push Strength + Quads + Core Stability',
+        durationMy: '၃၀-၃၅ မိနစ်', durationEn: '30-35 mins',
+        exercises: [
+          { id: 'm1', nameMy: 'Bodyweight Squats (ထိုင်ထ)', nameEn: 'Bodyweight Squats', repsMy: '10–15 ကြိမ်', repsEn: '10–15 reps', sets: 4, tipMy: 'ပေါင်တံ ကြမ်းပြင်နှင့် တစ်တန်းတည်းဖြစ်သည်အထိ ထိုင်ချပါ၊ ရင်ဘတ်မတ်ထားပါ။', tipEn: 'Thighs parallel to floor; keep chest tall.' },
+          { id: 'm2', nameMy: 'Push-Ups (ဒိုက်ထိုးခြင်း)', nameEn: 'Push-Ups (or Incline)', repsMy: '8–15 ကြိမ်', repsEn: '8–15 reps', sets: 4, tipMy: 'ခက်ပါက စားပွဲ/ဆိုဖာပေါ် လက်ထောက်၍ လုပ်ပါ။ ခါးမညွတ်စေရ။', tipEn: 'Elevate hands on desk/couch if needed; brace core.' },
+          { id: 'm3', nameMy: 'Reverse Lunges (ခြေအနောက်လှမ်း ထိုင်ချခြင်း)', nameEn: 'Reverse Lunges', repsMy: '8–10 ကြိမ် (တစ်ဖက်စီ)', repsEn: '8–10 / leg', sets: 3, tipMy: 'အရှေ့လှမ်းခြင်းထက် ဒူးအတွက် ပိုသက်သာပြီး ဟန်ချက်ကောင်းစေသည်။', tipEn: 'Easier on knees; builds single-leg balance.' },
+          { id: 'm4', nameMy: 'Prone Y-T-W Raises (မှောက်လျက် လက်မြှောက်ခြင်း)', nameEn: 'Prone Y-T-W Raises', repsMy: '8 ကြိမ်စီ', repsEn: '8 each letter', sets: 3, tipMy: 'ရုံးထိုင်များ၍ ပခုံးကုန်းခြင်းကို အထူးသက်သာစေသည်။', tipEn: 'Fixes rounded desk shoulders.' },
+          { id: 'm5', nameMy: 'Forearm Plank (တံတောင်ဆစ်ထောက် ထိန်းခြင်း)', nameEn: 'Forearm Plank', repsMy: '30–45 စက္ကန့်', repsEn: '30–45 sec', sets: 3, tipMy: 'ခါးအောက်ပိုင်း မခွက်စေရန် ဗိုက်သားကို တင်းထားပါ။', tipEn: 'Tuck ribs toward pelvis; avoid lower-back arch.' }
+        ]
+      },
+      2: {
+        dayMy: 'အင်္ဂါနေ့', dayEn: 'Tuesday',
+        titleMy: 'Desk Mobility & Low-Impact Cardio',
+        titleEn: 'Desk Mobility & Low-Impact Cardio',
+        focusMy: 'အကြောလျှော့ခြင်းနှင့် ပေါ့ပါးသော Cardio (အဆစ်အမြစ် မထိခိုက်စေရန်)',
+        focusEn: 'Thoracic/Hip Mobility + Light Cardio',
+        durationMy: '၂၀-၂၅ မိနစ်', durationEn: '20-25 mins',
+        exercises: [
+          { id: 'tu1', nameMy: 'လမ်းခပ်သွက်သွက်လျှောက်ခြင်း / စက်ဘီးစီးခြင်း', nameEn: 'Brisk Walk or Cycling', repsMy: '15–20 မိနစ်', repsEn: '15–20 mins', sets: 1, tipMy: 'စကားပြောနိုင်ရုံ အမောခံနှုန်းဖြင့် မှန်မှန်လျှောက်ပါ။', tipEn: 'Conversational pace to boost blood flow.' },
+          { id: 'tu2', nameMy: 'Thoracic Spine Openers (ကျောအပေါ်ပိုင်း လှည့်ဖွင့်ခြင်း)', nameEn: 'Thoracic Spine Openers', repsMy: '8 ကြိမ် (တစ်ဖက်စီ)', repsEn: '8 / side', sets: 2, tipMy: 'ကွန်ပျူတာကြည့်၍ တောင့်တင်းနေသော ကျောရိုးကို ပြေလျော့စေသည်။', tipEn: 'Relieves upper-back stiffness from computer work.' },
+          { id: 'tu3', nameMy: 'Kneeling Hip Flexor Stretch (တင်ပါးဆုံကြော ဆန့်ထုတ်ခြင်း)', nameEn: 'Kneeling Hip Flexor Stretch', repsMy: '30 စက္ကန့် (တစ်ဖက်စီ)', repsEn: '30s / side', sets: 2, tipMy: 'တစ်နေကုန် ထိုင်နေရ၍ တိုနေသော ပေါင်ရင်းကြောများကို ဆန့်ပေးပါ။', tipEn: 'Opens tight hip flexors from prolonged sitting.' },
+          { id: 'tu4', nameMy: 'Doorway Chest Stretch (ရင်ဘတ်ကြွက်သား ဆန့်ခြင်း)', nameEn: 'Doorway Chest Stretch', repsMy: '30 စက္ကန့်', repsEn: '30 sec', sets: 2, tipMy: 'တံခါးဘောင်တွင် လက်တင်ပြီး ရင်ဘတ်ကို ရှေ့သို့ ဖြည်းဖြည်းတိုးပါ။', tipEn: 'Opens tight chest muscles.' }
+        ]
+      },
+      3: {
+        dayMy: 'ဗုဒ္ဓဟူးနေ့', dayEn: 'Wednesday',
+        titleMy: 'Full Body B (ခန္ဓာကိုယ် အနောက်ခြမ်းနှင့် Core)',
+        titleEn: 'Full Body B (Posterior Chain & Core)',
+        focusMy: 'တင်ပါး/ပေါင်နောက်ကြွက်သား + ကျောပြင် + အတွင်းပိုင်းဗိုက်ကြွက်သား',
+        focusEn: 'Glutes/Hamstrings + Back + Deep Core',
+        durationMy: '၃၀-၃၅ မိနစ်', durationEn: '30-35 mins',
+        exercises: [
+          { id: 'w1_ex', nameMy: 'Single-Leg Hip Thrusts (ခြေတစ်ဖက် တင်ပါးမြှောက်ခြင်း)', nameEn: 'Single-Leg Hip Thrusts', repsMy: '10–12 ကြိမ် (တစ်ဖက်စီ)', repsEn: '10–12 / leg', sets: 4, tipMy: 'ဆိုဖာ/ကုလားထိုင်ပေါ် ကျောမှီပြီး တင်ပါးအားဖြင့် တွန်းတင်ပါ။', tipEn: 'Upper back on couch; squeeze glute at top.' },
+          { id: 'w2_ex', nameMy: 'Superman / Reverse Snow Angels', nameEn: 'Superman / Reverse Snow Angels', repsMy: '12–15 ကြိမ်', repsEn: '12–15 reps', sets: 3, tipMy: 'မှောက်လျက် ရင်ဘတ်နှင့် လက်ကို မြှောက်ပြီး ကျောကြွက်သားကို သန်မာစေပါ။', tipEn: 'Strengthens spinal erectors and rear delts.' },
+          { id: 'w3_ex', nameMy: 'Split Squats (ခြေခွဲရပ် ထိုင်ထ)', nameEn: 'Split Squats', repsMy: '8–10 ကြိမ် (တစ်ဖက်စီ)', repsEn: '8–10 / leg', sets: 3, tipMy: 'အနောက်ခြေထောက်၏ တင်ပါးဆုံကြောကို ဆန့်ပေးပြီး အရှေ့ပေါင်ကို အားကောင်းစေသည်။', tipEn: 'Stretches back hip flexor while loading front leg.' },
+          { id: 'w4_ex', nameMy: 'Pike Push-Ups (V ပုံစံ ဒိုက်ထိုးခြင်း)', nameEn: 'Pike Push-Ups', repsMy: '6–12 ကြိမ်', repsEn: '6–12 reps', sets: 3, tipMy: 'တင်ပါးကို အပေါ်မြှောက်ထားပြီး ပခုံးကြွက်သားကို အဓိကထား တွန်းပါ။', tipEn: 'Targets shoulders and triceps without weights.' },
+          { id: 'w5_ex', nameMy: 'Dead Bug (ပက်လက်လှန် ခြေလက်ဆန့်ထုတ်ခြင်း)', nameEn: 'Dead Bug', repsMy: '8–10 ကြိမ် (တစ်ဖက်စီ)', repsEn: '8–10 / side', sets: 3, tipMy: 'ခါးအောက်ပိုင်းကို ကြမ်းပြင်နှင့် အမြဲကပ်ထားပါ။', tipEn: 'Keep lower back pressed flat against the floor.' }
+        ]
+      },
+      4: {
+        dayMy: 'ကြာသပတေးနေ့', dayEn: 'Thursday',
+        titleMy: 'Active Rest & Step Goal (အနားယူရန်နှင့် လမ်းလျှောက်ရန်)',
+        titleEn: 'Rest or Light Walk (Recovery)',
+        focusMy: 'ကြွက်သားများ ပြန်လည်အားပြည့်စေရန်နှင့် ခြေလှမ်း ၆,၀၀၀-၈,၀၀၀ ပြည့်ရန်',
+        focusEn: 'Muscle Recovery & 6,000–8,000 Steps',
+        durationMy: 'တစ်နေ့တာ', durationEn: 'All Day',
+        exercises: [
+          { id: 'th1', nameMy: 'ခြေလှမ်း ၆,၀၀၀ – ၈,၀၀၀ ပြည့်အောင် လမ်းလျှောက်ခြင်း', nameEn: 'Walk 6,000 – 8,000 Steps', repsMy: '1 ကြိမ်', repsEn: 'Daily Goal', sets: 1, tipMy: 'နေ့လယ်စာ စားပြီးချိန် ၁၀ မိနစ်ခန့် လမ်းလျှောက်ပေးပါ။', tipEn: 'Take a 10-min walk after lunch.' },
+          { id: 'th2', nameMy: 'ညအိပ်ရာမဝင်မီ ၅ မိနစ် အကြောလျှော့ခြင်း', nameEn: '5-Min Evening Stretching', repsMy: '5 မိနစ်', repsEn: '5 mins', sets: 1, tipMy: 'နှစ်နှစ်ခြိုက်ခြိုက် အိပ်ပျော်စေရန် ပခုံးနှင့် ခါးကြွက်သားများ ဖြေလျှော့ပါ။', tipEn: 'Relax shoulders and lower back before sleep.' }
+        ]
+      },
+      5: {
+        dayMy: 'သောကြာနေ့', dayEn: 'Friday',
+        titleMy: 'Full Body C (အဆီကျ/အမောခံ Circuit - ၄ ကျော့)',
+        titleEn: 'Full Body C (Metabolic Conditioning Circuit)',
+        focusMy: 'တစ်မျိုးနှင့်တစ်မျိုးကြား ၂၀-၃၀ စက္ကန့်သာ နားပြီး ၄ ကျော့ ဆက်တိုက်လုပ်ပါ',
+        focusEn: '20–30s rest between moves • 90s rest after each round',
+        durationMy: '၂၅-၃၀ မိနစ်', durationEn: '25-30 mins',
+        exercises: [
+          { id: 'f1', nameMy: 'Squat to Calf Raise (ထိုင်ထ + ခြေဖျားထောက်)', nameEn: 'Squat to Calf Raise', repsMy: '12–15 ကြိမ် / ကျော့', repsEn: '12–15 / round', sets: 4, tipMy: 'ထိုင်ထလုပ်ပြီး ပြန်အတက်တွင် ခြေဖျားထောက်၍ ခြေသလုံးကြွက်သားညှစ်ပါ။', tipEn: 'Rise onto toes at the top of each squat.' },
+          { id: 'f2', nameMy: 'Push-Ups / Incline Push-Ups (ဒိုက်ထိုးခြင်း)', nameEn: 'Push-Ups / Incline', repsMy: '8–12 ကြိမ် / ကျော့', repsEn: '8–12 / round', sets: 4, tipMy: 'အမောစို့လာချိန်တွင် ခါးမညွတ်စေရန် ဂရုစိုက်ပါ။', tipEn: 'Maintain strict plank posture even when tired.' },
+          { id: 'f3', nameMy: 'Alternating Reverse Lunges (ဘယ်/ညာ အနောက်လှမ်းထိုင်)', nameEn: 'Alternating Reverse Lunges', repsMy: 'စုစုပေါင်း 12 ကြိမ်', repsEn: '12 total / round', sets: 4, tipMy: 'ဘယ် ၆ ကြိမ်၊ ညာ ၆ ကြိမ် တစ်လှည့်စီ ပြုလုပ်ပါ။', tipEn: '6 reps per leg alternating smoothly.' },
+          { id: 'f4', nameMy: 'Mountain Climbers (ထိန်းချုပ်လုပ်ဆောင်ပါ)', nameEn: 'Mountain Climbers (Controlled)', repsMy: '30 စက္ကန့် / ကျော့', repsEn: '30s / round', sets: 4, tipMy: 'အလျင်စလို မပြေးဘဲ ဒူးကို ရင်ဘတ်ဆီ ထိန်းဆွဲတင်ပါ။', tipEn: 'Keep hips low and drive knees steadily.' },
+          { id: 'f5', nameMy: 'Hollow Body Hold or Plank', nameEn: 'Hollow Body Hold or Plank', repsMy: '30 စက္ကန့် / ကျော့', repsEn: '30s / round', sets: 4, tipMy: 'ဗိုက်သားကို တင်းထားပြီး အသက်မှန်မှန် ရှူပါ။', tipEn: 'Breathe steadily while bracing core.' }
+        ]
+      },
+      6: {
+        dayMy: 'စနေနေ့', dayEn: 'Saturday',
+        titleMy: 'Active Recovery (အပြင်ထွက် ပေါ့ပါးသော လှုပ်ရှားမှု)',
+        titleEn: 'Active Recovery / Outdoor Walk',
+        focusMy: 'စိတ်ရောကိုယ်ပါ အပန်းပြေစေမည့် လမ်းလျှောက်ခြင်း / အားကစား',
+        focusEn: 'Outdoor Walk or Light Recreation',
+        durationMy: '၃၀-၄၅ မိနစ်', durationEn: '30-45 mins',
+        exercises: [
+          { id: 'sa1', nameMy: 'ပန်းခြံ / အပြင်တွင် မိနစ် ၃၀-၄၅ လမ်းလျှောက်ခြင်း', nameEn: '30–45 Min Outdoor Walk', repsMy: '1 ကြိမ်', repsEn: '1 session', sets: 1, tipMy: 'ဖုန်း/ကွန်ပျူတာ မျက်နှာပြင်များမှ ခေတ္တအနားယူပါ။', tipEn: 'Get sunlight and step away from screens.' }
+        ]
+      },
+      0: {
+        dayMy: 'တနင်္ဂနွေနေ့', dayEn: 'Sunday',
+        titleMy: 'Full Rest & Weekly Meal Prep',
+        titleEn: 'Full Rest & Meal Prep',
+        focusMy: 'အပြည့်အဝ အနားယူပြီး နောက်တစ်ပတ်စာ ကြက်သား/ကြက်ဥ ကြိုတင်ပြင်ဆင်ခြင်း',
+        focusEn: 'Sleep Well & Prep Protein for the Week',
+        durationMy: 'အနားယူရက်', durationEn: 'Rest Day',
+        exercises: [
+          { id: 'su1', nameMy: 'အိပ်ရေးဝဝ အိပ်စက်အနားယူခြင်း (၇-၈ နာရီ)', nameEn: '7–8 Hours Quality Sleep', repsMy: '1 ကြိမ်', repsEn: 'Completed', sets: 1, tipMy: 'ကြွက်သားများ ကြီးထွားရန်နှင့် အဆီကျရန် အိပ်ရေးဝဖို့ အရေးကြီးပါသည်။', tipEn: 'Recovery is when muscles rebuild.' },
+          { id: 'su2', nameMy: 'တနင်္လာ-ဗုဒ္ဓဟူးစာ ကြက်ရင်အုံသား / ကြက်ဥ ကြိုတင်ပြင်ဆင်ခြင်း', nameEn: 'Prep Chicken & Boiled Eggs for Mon–Wed', repsMy: '1 ကြိမ်', repsEn: 'Completed', sets: 1, tipMy: 'ရုံးဖွင့်ရက်များတွင် အလွယ်တကူ စားနိုင်ရန် ကြိုတင်ပြုတ်/ကင်ထားပါ။', tipEn: 'Saves time and prevents unhealthy takeout.' }
+        ]
+      }
+    };
+
+    const MEAL_PLANS = {
+      A: [
+        {
+          id: 'ma1',
+          timeMy: '၁။ မနက်စာ (Breakfast)',
+          timeEn: '1. Breakfast (5 Mins)',
+          itemsMy: 'ကြက်ဥပြုတ်/မွှေကြော် ၃ လုံး + ပေါင်မုန့်ကြမ်း ၁ ချပ် (သို့) ထမင်း 100g + သကြားမပါ ပဲနို့ ၁ ခွက် + ကော်ဖီမည်း',
+          itemsEn: '3 whole eggs + 1 slice whole-grain toast (or 100g rice) + 1 cup unsweetened soy milk + black coffee',
+          kcal: 420,
+          protein: 35
+        },
+        {
+          id: 'ma2',
+          timeMy: '၂။ နေ့လယ်စာ (Lunch)',
+          timeEn: '2. Lunch (Office-Friendly)',
+          itemsMy: 'ကြက်ရင်အုံသား ကင်/ပြုတ် 150–180g + ထမင်း 150g + အသီးအရွက်ကြော်/ဟင်းချို + ပဲပိစပ်ပြုတ် (သို့) တို့ဟူး',
+          itemsEn: '150–180g grilled/steamed chicken breast + 150g rice + veggie stir-fry/soup + edamame or cold tofu',
+          kcal: 600,
+          protein: 45
+        },
+        {
+          id: 'ma3',
+          timeMy: '၃။ ညနေခင်း အဆာပြေ (Snack)',
+          timeEn: '3. Afternoon Desk Snack',
+          itemsMy: 'သကြားနည်း ဒိန်ချဉ် (Greek Yogurt) ၁ ခွက် (သို့) Protein Shake ၁ ဇွန်း + အသီးအနှံ အသေး ၁ လုံး',
+          itemsEn: '1 cup low-sugar Greek yogurt (or 1 scoop protein shake) + 1 small fruit (banana/apple)',
+          kcal: 220,
+          protein: 25
+        },
+        {
+          id: 'ma4',
+          timeMy: '၄။ ညစာ (Dinner)',
+          timeEn: '4. Dinner (Post-Workout)',
+          itemsMy: 'ငါးကင်/ငါးပေါင်း (ဆယ်လ်မွန်/Saba) သို့ အဆီနည်းအသား 150–180g + ထမင်း 100–120g + အစိမ်းရောင်ဟင်းရွက် များများ',
+          itemsEn: '150–180g baked/seared fish or lean meat + 100–120g rice + large serving of steamed greens',
+          kcal: 620,
+          protein: 45
+        }
+      ],
+      B: [
+        {
+          id: 'mb1',
+          timeMy: '၁။ မနက်စာ (မြန်မာမီနူး)',
+          timeEn: '1. Breakfast (Burmese Style)',
+          itemsMy: 'ကြက်ဥပြုတ် ၂ လုံး + မုန့်ဟင်းခါး ပန်းကန်အသေး ၁ ပွဲ (အကြော်ရှောင်ပါ) သို့မဟုတ် ထမင်း/ကောက်ညှင်း + ပဲပြုတ် + ကြက်ဥ ၂ လုံး',
+          itemsEn: '2 boiled eggs + 1 small bowl Mohinga (no fried fritters) OR rice/sticky rice + boiled peas + 2 eggs',
+          kcal: 450,
+          protein: 32
+        },
+        {
+          id: 'mb2',
+          timeMy: '၂။ နေ့လယ်စာ (မြန်မာမီနူး)',
+          timeEn: '2. Lunch (Light-Oil Curry)',
+          itemsMy: 'ဆီနည်းနည်း (လက်ဖက်ရည်ဇွန်း ၁ ဇွန်း) ဖြင့် ချက်ထားသော ကြက်သား/ငါးဟင်း + ထမင်း 150g + သခွားသီး/ဂေါ်ဖီသုပ်',
+          itemsEn: 'Light-oil Chicken or Fish Curry (1 tsp oil) + 150g rice + fresh cucumber/cabbage salad',
+          kcal: 620,
+          protein: 46
+        },
+        {
+          id: 'mb3',
+          timeMy: '၃။ ညနေခင်း အဆာပြေ (မြန်မာမီနူး)',
+          timeEn: '3. Afternoon Snack',
+          itemsMy: 'ကုလားပဲလှော် (သို့) ပဲပိစပ်ပြုတ် (သို့) သကြားမပါ ပဲနို့ ၁ ခွက် + ဗာဒံစေ့ (Almonds) ၁၀–၁၅ စေ့',
+          itemsEn: 'Roasted chickpeas OR boiled edamame OR unsweetened soy milk + 10–15 almonds',
+          kcal: 240,
+          protein: 20
+        },
+        {
+          id: 'mb4',
+          timeMy: '၄။ ညစာ (မြန်မာမီနူး)',
+          timeEn: '4. Dinner (Light & High Protein)',
+          itemsMy: 'တို့ဟူးသုပ် (သို့) ငါးကင်/ငါးပေါင်း + ချဉ်ပေါင်ဟင်းရည်/ကြက်သားဟင်းချို + ထမင်း 100g',
+          itemsEn: 'Tofu salad (Tohu Thoke) OR grilled/steamed fish + roselle/chicken clear soup + 100g rice',
+          kcal: 580,
+          protein: 44
+        }
+      ]
+    };
+
+    const OFFICE_HABITS = [
+      { id: 'h1', my: '၄၅–၆၀ မိနစ်တိုင်း မတ်တပ်ရပ် အကြောလျှော့ခြင်း', en: 'Stand & stretch every 45–60 mins' },
+      { id: 'h2', my: 'နို့ဆီလက်ဖက်ရည် / အချိုရည်များ ရှောင်ကြဉ်ခြင်း', en: 'Zero sugary drinks / condensed milk tea' }
+    ];
+
+    // ==========================================
+    // 2. APPLICATION STATE & STORAGE
+    // ==========================================
+    const STORAGE_KEY = 'burmese_office_fitness_tracker_v1';
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    let state = {
+      lang: 'my', // 'my' or 'en'
+      selectedDate: getTodayISO(),
+      logs: {}, // keyed by YYYY-MM-DD
+      weights: [
+        { date: getTodayISO(), weight: 85.0 }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          if (!state.selectedDate) state.selectedDate = getTodayISO();
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    function getDayLog(dateStr) {
+      if (!state.logs[dateStr]) {
+        state.logs[dateStr] = {
+          warmups: {},
+          sets: {}, // e.g., "m1_0": true
+          mealOption: 'A',
+          meals: {},
+          habits: {},
+          water: 0
+        };
+      }
+      return state.logs[dateStr];
+    }
+
+    // ==========================================
+    // 3. UI RENDERING LOGIC
+    // ==========================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'my' ? 'en' : 'my';
+      saveState();
+      renderAll();
+    }
+
+    function onDateInput(val) {
+      if (!val) return;
+      state.selectedDate = val;
+      saveState();
+      renderAll();
+    }
+
+    function changeDate(delta) {
+      const parts = state.selectedDate.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setDate(d.getDate() + delta);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - offset * 60000);
+      state.selectedDate = local.toISOString().split('T')[0];
+      saveState();
+      renderAll();
+    }
+
+    function goToToday() {
+      state.selectedDate = getTodayISO();
+      saveState();
+      renderAll();
+    }
+
+    function getDayOfWeek(dateStr) {
+      const parts = dateStr.split('-').map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]).getDay();
+    }
+
+    function toggleWarmup(id) {
+      const log = getDayLog(state.selectedDate);
+      log.warmups[id] = !log.warmups[id];
+      saveState();
+      renderAll();
+    }
+
+    function toggleSet(exId, setIdx) {
+      const log = getDayLog(state.selectedDate);
+      const key = `${exId}_${setIdx}`;
+      log.sets[key] = !log.sets[key];
+      saveState();
+      renderAll();
+    }
+
+    function toggleAllSets(exId, totalSets) {
+      const log = getDayLog(state.selectedDate);
+      let allChecked = true;
+      for (let i = 0; i < totalSets; i++) {
+        if (!log.sets[`${exId}_${i}`]) {
+          allChecked = false;
+          break;
+        }
+      }
+      for (let i = 0; i < totalSets; i++) {
+        log.sets[`${exId}_${i}`] = !allChecked;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function resetDayWorkouts() {
+      const log = getDayLog(state.selectedDate);
+      log.warmups = {};
+      log.sets = {};
+      saveState();
+      renderAll();
+      showToast(state.lang === 'my' ? 'လေ့ကျင့်ခန်း မှတ်တမ်း ပြန်လည်စတင်ပါပြီ' : 'Workout checklist reset');
+    }
+
+    function setMealOption(opt) {
+      const log = getDayLog(state.selectedDate);
+      log.mealOption = opt;
+      saveState();
+      renderAll();
+    }
+
+    function toggleMeal(mealId) {
+      const log = getDayLog(state.selectedDate);
+      log.meals[mealId] = !log.meals[mealId];
+      saveState();
+      renderAll();
+    }
+
+    function toggleHabit(habitId) {
+      const log = getDayLog(state.selectedDate);
+      log.habits[habitId] = !log.habits[habitId];
+      saveState();
+      renderAll();
+    }
+
+    function updateWater(delta) {
+      const log = getDayLog(state.selectedDate);
+      log.water = Math.max(0, Math.min(16, (log.water || 0) + delta));
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      const isMy = state.lang === 'my';
+      const dateStr = state.selectedDate;
+      const log = getDayLog(dateStr);
+      const dow = getDayOfWeek(dateStr);
+      const plan = WORKOUT_PLAN[dow];
+
+      // Update Date Picker
+      document.getElementById('date-picker').value = dateStr;
+
+      // Update Static Labels
+      document.getElementById('app-title').textContent = isMy
+        ? 'နေ့စဉ် ကျန်းမာရေးနှင့် အစားအသောက် မှတ်တမ်း'
+        : 'Daily Fitness & Meal Tracker';
+      document.getElementById('app-subtitle').textContent = isMy
+        ? 'အသက် ၂၇ • ၅\'၇" • ပန်းတိုင်: အဆီချ & ကြွက်သားထိန်း'
+        : 'Age 27 • 5\'7" • Goal: Fat Loss & Muscle Retention';
+      document.getElementById('btn-today').textContent = isMy ? 'ယနေ့' : 'Today';
+
+      document.getElementById('lbl-workout-card').textContent = isMy ? 'လေ့ကျင့်ခန်း ပြီးစီးမှု' : 'Workout Progress';
+      document.getElementById('lbl-calorie-card').textContent = isMy ? 'ကယ်လိုရီ (ပစ်မှတ် ~1950)' : 'Calories (Target ~1950)';
+      document.getElementById('lbl-protein-card').textContent = isMy ? 'ပရိုတင်း (ပစ်မှတ် 145g)' : 'Protein (Target 145g)';
+      document.getElementById('lbl-water-card').textContent = isMy ? 'ရေသောက်နှုန်း (8 ခွက်)' : 'Water Intake (8 glasses)';
+
+      document.getElementById('nav-today-lbl').textContent = isMy ? 'ယနေ့ စစ်ဆေးရန်' : "Today's Checklist";
+      document.getElementById('nav-timer-lbl').textContent = isMy ? 'အချိန်မှတ်စက် (Timer)' : 'Workout Timer';
+      document.getElementById('nav-progress-lbl').textContent = isMy ? 'ကိုယ်အလေးချိန် & ဇယား' : 'Weight & Schedule';
+
+      // Workout Header
+      document.getElementById('day-badge').textContent = isMy ? plan.dayMy : plan.dayEn;
+      document.getElementById('workout-duration-badge').textContent = `• ${isMy ? plan.durationMy : plan.durationEn}`;
+      document.getElementById('workout-title').textContent = isMy ? plan.titleMy : plan.titleEn;
+      document.getElementById('workout-focus').textContent = isMy ? plan.focusMy : plan.focusEn;
+      document.getElementById('btn-reset-workout').querySelector('span').textContent = isMy ? 'ပြန်စရန်' : 'Reset';
+
+      document.getElementById('warmup-heading').querySelector('span').textContent = isMy
+        ? 'သွေးပူလေ့ကျင့်ခန်း (၄ မိနစ် — တစ်မျိုးလျှင် ၄၅ စက္ကန့်)'
+        : '4-Min Warm-Up (45s each)';
+
+      // Render Warmups
+      const warmupContainer = document.getElementById('warmup-list');
+      warmupContainer.innerHTML = WARMUPS.map(w => {
+        const checked = !!log.warmups[w.id];
+        return `
+          <button onclick="toggleWarmup('${w.id}')" class="flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition check-pop ${
+            checked
+              ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
+              : 'bg-slate-800/70 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+          }">
+            <div class="w-5 h-5 rounded-md flex items-center justify-center border ${
+              checked ? 'bg-amber-500 border-amber-500 text-slate-950' : 'border-slate-500'
+            }">
+              ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </div>
+            <span class="text-xs font-medium ${checked ? 'line-through opacity-80' : ''}">${isMy ? w.my : w.en}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Render Main Exercises
+      let totalWorkoutUnits = WARMUPS.length;
+      let completedWorkoutUnits = WARMUPS.filter(w => log.warmups[w.id]).length;
+
+      const exerciseContainer = document.getElementById('exercise-list');
+      exerciseContainer.innerHTML = plan.exercises.map((ex, idx) => {
+        totalWorkoutUnits += ex.sets;
+        let completedSets = 0;
+        for (let s = 0; s < ex.sets; s++) {
+          if (log.sets[`${ex.id}_${s}`]) {
+            completedSets++;
+            completedWorkoutUnits++;
+          }
+        }
+        const allDone = completedSets === ex.sets;
+
+        let setButtonsHtml = '';
+        for (let s = 0; s < ex.sets; s++) {
+          const isSetDone = !!log.sets[`${ex.id}_${s}`];
+          setButtonsHtml += `
+            <button onclick="toggleSet('${ex.id}', ${s})" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition check-pop flex items-center gap-1 ${
+              isSetDone
+                ? 'bg-blue-600 border-blue-500 text-white shadow-sm'
+                : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'
+            }">
+              <span>${isMy ? 'အကြိမ် ' + (s + 1) : 'Set ' + (s + 1)}</span>
+              ${isSetDone ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+            </button>
+          `;
+        }
+
+        return `
+          <div class="p-4 rounded-xl border transition ${
+            allDone
+              ? 'bg-blue-950/25 border-blue-500/40'
+              : 'bg-slate-800/50 border-slate-700/70'
+          }">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="flex items-start gap-3">
+                <button onclick="toggleAllSets('${ex.id}', ${ex.sets})" class="mt-0.5 w-6 h-6 rounded-lg flex-shrink-0 flex items-center justify-center border transition check-pop ${
+                  allDone
+                    ? 'bg-blue-500 border-blue-500 text-white'
+                    : 'border-slate-500 hover:border-blue-400'
+                }" title="Toggle all sets">
+                  ${allDone ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>' : `<span class="text-xs font-bold text-slate-400">${idx + 1}</span>`}
+                </button>
+                <div>
+                  <h4 class="text-sm sm:text-base font-bold ${allDone ? 'text-blue-300 line-through' : 'text-white'}">
+                    ${isMy ? ex.nameMy : ex.nameEn}
+                  </h4>
+                  <p class="text-xs text-slate-300 mt-0.5">${isMy ? ex.tipMy : ex.tipEn}</p>
+                </div>
+              </div>
+              <span class="self-start sm:self-center px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-xs font-semibold text-blue-300 whitespace-nowrap">
+                ${ex.sets} x ${isMy ? ex.repsMy : ex.repsEn}
+              </span>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-700/50 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${setButtonsHtml}
+              </div>
+              <button onclick="startQuickTimer(60, 'Rest Timer (60s)')" class="text-xs text-slate-400 hover:text-blue-300 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                <span>${isMy ? '60s နားမည်' : '60s Rest'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update Workout Stat Card
+      const workoutPct = totalWorkoutUnits > 0 ? Math.round((completedWorkoutUnits / totalWorkoutUnits) * 100) : 0;
+      document.getElementById('stat-workout-pct').textContent = `${workoutPct}%`;
+      document.getElementById('stat-workout-count').textContent = `(${completedWorkoutUnits}/${totalWorkoutUnits})`;
+      document.getElementById('bar-workout').style.width = `${workoutPct}%`;
+
+      // Render Meal Plan Section
+      document.getElementById('meal-section-title').querySelector('span').textContent = isMy
+        ? 'နေ့စဉ် အစားအသောက် အစီအစဉ် (Meal Plan)'
+        : 'Daily High-Protein Meal Plan';
+      document.getElementById('meal-section-sub').textContent = isMy
+        ? 'စားပြီးသော အစားအစာများကို အမှန်ခြစ်ပါ (ကယ်လိုရီနှင့် ပရိုတင်း အလိုအလျောက် ပေါင်းပေးပါမည်)'
+        : 'Check off meals eaten to track daily calories and protein automatically';
+
+      const opt = log.mealOption || 'A';
+      const btnA = document.getElementById('btn-opt-a');
+      const btnB = document.getElementById('btn-opt-b');
+      btnA.textContent = isMy ? 'ပုံစံ (က) ရုံးသမားမီနူး' : 'Option A: Office Quick';
+      btnB.textContent = isMy ? 'ပုံစံ (ခ) မြန်မာထမင်းဟင်း' : 'Option B: Burmese Home';
+
+      if (opt === 'A') {
+        btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white';
+        btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      } else {
+        btnB.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white';
+        btnA.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+      }
+
+      const activeMeals = MEAL_PLANS[opt];
+      let totalCals = 0;
+      let totalProt = 0;
+
+      const mealContainer = document.getElementById('meal-list');
+      mealContainer.innerHTML = activeMeals.map(m => {
+        const isDone = !!log.meals[m.id];
+        if (isDone) {
+          totalCals += m.kcal;
+          totalProt += m.protein;
+        }
+        return `
+          <div onclick="toggleMeal('${m.id}')" class="p-4 rounded-xl border cursor-pointer transition check-pop flex items-start justify-between gap-3 ${
+            isDone
+              ? 'bg-emerald-950/30 border-emerald-500/40'
+              : 'bg-slate-800/50 border-slate-700/70 hover:bg-slate-800/80'
+          }">
+            <div class="flex items-start gap-3">
+              <div class="mt-0.5 w-6 h-6 rounded-lg flex-shrink-0 flex items-center justify-center border transition ${
+                isDone
+                  ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                  : 'border-slate-500'
+              }">
+                ${isDone ? '<i data-lucide="check" class="w-4 h-4 stroke-[3]"></i>' : ''}
+              </div>
+              <div>
+                <h4 class="text-sm sm:text-base font-bold ${isDone ? 'text-emerald-300 line-through' : 'text-white'}">
+                  ${isMy ? m.timeMy : m.timeEn}
+                </h4>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">
+                  ${isMy ? m.itemsMy : m.itemsEn}
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1 flex-shrink-0">
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/20 text-xs font-bold">
+                ~${m.kcal} kcal
+              </span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 text-xs font-bold">
+                ${m.protein}g P
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Update Macro Progress Cards
+      document.getElementById('stat-calories').textContent = totalCals;
+      document.getElementById('bar-calories').style.width = `${Math.min(100, Math.round((totalCals / 1950) * 100))}%`;
+
+      document.getElementById('stat-protein').textContent = totalProt;
+      document.getElementById('bar-protein').style.width = `${Math.min(100, Math.round((totalProt / 145) * 100))}%`;
+
+      // Update Water
+      document.getElementById('stat-water').textContent = log.water || 0;
+
+      // Render Office Habits
+      document.getElementById('habits-heading').querySelector('span').textContent = isMy
+        ? 'ရုံးတွင်း ကျန်းမာရေး အလေ့အကျင့်များ (Daily Office Habits)'
+        : 'Daily Office Health Habits';
+
+      document.getElementById('habits-list').innerHTML = OFFICE_HABITS.map(h => {
+        const checked = !!log.habits[h.id];
+        return `
+          <button onclick="toggleHabit('${h.id}')" class="flex items-center gap-2.5 p-3 rounded-xl border text-left transition check-pop ${
+            checked
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+              : 'bg-slate-800/60 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+          }">
+            <div class="w-5 h-5 rounded-md flex-shrink-0 flex items-center justify-center border ${
+              checked ? 'bg-emerald-500 border-emerald-500 text-slate-950' : 'border-slate-500'
+            }">
+              ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+            </div>
+            <span class="text-xs font-medium ${checked ? 'line-through opacity-80' : ''}">${isMy ? h.my : h.en}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Render Progress & Weekly Overview
+      renderWeightHistory();
+      renderWeeklyOverview();
+
+      // Re-initialize Lucide Icons
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // 4. TABS & TIMER LOGIC
+    // ==========================================
+    function switchTab(tabName) {
+      ['today', 'timer', 'progress'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-emerald-600 text-white shadow';
+        } else {
+          btn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-300 hover:text-white';
+        }
+      });
+    }
+
+    let timerInterval = null;
+    let timerRemaining = 45;
+    let timerInitial = 45;
+    let timerRunning = false;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatTime(timerRemaining);
+      const btnText = document.getElementById('timer-btn-text');
+      if (timerRunning) {
+        btnText.textContent = state.lang === 'my' ? 'ခေတ္တရပ်မည် (Pause)' : 'Pause';
+      } else {
+        btnText.textContent = state.lang === 'my' ? 'စတင်မည် (Start)' : 'Start';
+      }
+    }
+
+    function setTimerSeconds(sec, label) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerInitial = sec;
+      timerRemaining = sec;
+      if (label) document.getElementById('timer-label').textContent = label;
+      updateTimerUI();
+    }
+
+    function startQuickTimer(sec, label) {
+      switchTab('timer');
+      setTimerSeconds(sec, label);
+      toggleTimer();
+    }
+
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        updateTimerUI();
+      } else {
+        if (timerRemaining <= 0) timerRemaining = timerInitial;
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          updateTimerUI();
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            updateTimerUI();
+            playBeep();
+            showToast(state.lang === 'my' ? 'အချိန်ပြည့်ပါပြီ! (Time is up!)' : 'Time is up!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      timerRemaining = timerInitial;
+      updateTimerUI();
+    }
+
+    // ==========================================
+    // 5. WEIGHT & WEEKLY SCHEDULE
+    // ==========================================
+    function saveWeight() {
+      const input = document.getElementById('weight-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val < 30 || val > 250) return;
+
+      const existingIdx = state.weights.findIndex(w => w.date === state.selectedDate);
+      if (existingIdx >= 0) {
+        state.weights[existingIdx].weight = val;
+      } else {
+        state.weights.push({ date: state.selectedDate, weight: val });
+        state.weights.sort((a, b) => a.date.localeCompare(b.date));
+      }
+      saveState();
+      renderWeightHistory();
+      showToast(state.lang === 'my' ? `ကိုယ်အလေးချိန် ${val} kg မှတ်သားပြီးပါပြီ` : `Saved weight: ${val} kg`);
+    }
+
+    function renderWeightHistory() {
+      const isMy = state.lang === 'my';
+      document.getElementById('weight-title').querySelector('span').textContent = isMy
+        ? 'ကိုယ်အလေးချိန် မှတ်တမ်း (Weight Tracker)'
+        : 'Weight Progress Log';
+      document.getElementById('weight-sub').textContent = isMy
+        ? 'စတင်ချိန်: 85.0 kg • တစ်ပတ်လျှင် 0.5 kg ခန့် မှန်မှန်လျှော့ချရန်'
+        : 'Starting: 85.0 kg • Target pace: ~0.5 kg/week';
+      document.getElementById('btn-save-weight').textContent = isMy ? 'မှတ်သားမည်' : 'Save';
+
+      const currentEntry = state.weights.find(w => w.date === state.selectedDate);
+      if (currentEntry) {
+        document.getElementById('weight-input').value = currentEntry.weight;
+      }
+
+      const container = document.getElementById('weight-history');
+      container.innerHTML = state.weights.slice(-8).map(item => {
+        const diff = (item.weight - 85.0).toFixed(1);
+        const diffText = diff > 0 ? `+${diff}kg` : `${diff}kg`;
+        return `
+          <div class="px-3 py-2 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center gap-2 text-xs">
+            <span class="text-slate-400">${item.date}</span>
+            <span class="font-bold text-white">${item.weight.toFixed(1)} kg</span>
+            <span class="font-semibold ${diff <= 0 ? 'text-emerald-400' : 'text-amber-400'}">(${diffText})</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderWeeklyOverview() {
+      const isMy = state.lang === 'my';
+      document.getElementById('weekly-title').querySelector('span').textContent = isMy
+        ? 'တစ်ပတ်စာ လေ့ကျင့်ခန်း ဇယား (Weekly Schedule)'
+        : '7-Day Weekly Routine Overview';
+
+      const order = [1, 2, 3, 4, 5, 6, 0];
+      const currentDow = getDayOfWeek(state.selectedDate);
+
+      document.getElementById('weekly-overview-list').innerHTML = order.map(d => {
+        const p = WORKOUT_PLAN[d];
+        const isCurrent = d === currentDow;
+        return `
+          <div class="p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+            isCurrent
+              ? 'bg-blue-950/35 border-blue-500/50'
+              : 'bg-slate-800/40 border-slate-700/60'
+          }">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold ${isCurrent ? 'text-blue-300' : 'text-slate-400'}">${isMy ? p.dayMy : p.dayEn}</span>
+                ${isCurrent ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500 text-white">${isMy ? 'ရွေးထားသောနေ့' : 'Selected'}</span>` : ''}
+              </div>
+              <h4 class="text-sm font-bold text-white mt-0.5">${isMy ? p.titleMy : p.titleEn}</h4>
+              <p class="text-xs text-slate-400">${isMy ? p.focusMy : p.focusEn}</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-300 bg-slate-900/80 px-2.5 py-1 rounded-lg border border-slate-700 self-start sm:self-center">
+              ${isMy ? p.durationMy : p.durationEn}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Initialize App on Window Load
+    window.onload = function () {
+      loadState();
+      renderAll();
+    };
+  </script>
+</body>
+</html>
